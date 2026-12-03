@@ -90,7 +90,11 @@ async function saveRow() {
 }
 
 async function removeRow(row: PartnerProfileView) {
-  await ElMessageBox.confirm('确定删除“' + row.name + '”吗？', '删除确认', { type: 'warning' })
+  try {
+    await ElMessageBox.confirm('确定删除“' + row.name + '”吗？', '删除确认', { type: 'warning' })
+  } catch {
+    return
+  }
   if (props.profileType === 'supplier') await deleteSupplier(row.id)
   else await deleteCustomer(row.id)
   ElMessage.success('删除成功')

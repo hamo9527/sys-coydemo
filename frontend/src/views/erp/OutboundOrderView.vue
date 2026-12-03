@@ -527,7 +527,11 @@ function handleCustomerChange(code: string) {
 }
 
 onMounted(async () => {
-  customers.value = (await listCustomers()).filter((customer) => customer.status === 1)
+  try {
+    customers.value = (await listCustomers()).filter((customer) => customer.status === 1)
+  } catch {
+    customers.value = []
+  }
 })
 
 function pretaxAmount(row: OutboundLine) {
