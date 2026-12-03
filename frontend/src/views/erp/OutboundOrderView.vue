@@ -98,16 +98,14 @@
 
           <el-col :xs="24" :sm="12" :lg="6">
             <el-form-item label="客户编码" required>
-              <el-input v-model="form.customerCode" clearable>
-                <template #suffix>
-                  <el-icon class="lookup"><Search /></el-icon>
-                </template>
-              </el-input>
+              <el-select v-model="form.customerCode" filterable clearable placeholder="选择客户档案" style="width: 100%" @change="handleCustomerChange">
+                <el-option v-for="customer in customers" :key="customer.id" :label="customer.code + ' - ' + customer.name" :value="customer.code" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12" :lg="6">
             <el-form-item label="客户名称" required>
-              <el-input v-model="form.customerName" />
+              <el-input v-model="form.customerName" readonly />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12" :lg="6">
@@ -403,9 +401,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search } from '@element-plus/icons-vue'
+import { listCustomers } from '@/api/erp'
+import type { PartnerProfileView } from '@/types/erp'
 import type { TableColumnCtx } from 'element-plus'
 
 type OutboundLine = {
@@ -435,6 +435,7 @@ type OutboundLine = {
 
 const router = useRouter()
 const detailTab = ref('outbound')
+const customers = ref<PartnerProfileView[]>([])
 
 const form = reactive({
   systemNo: 'CK-2026080017',
@@ -516,6 +517,18 @@ const lines = ref<OutboundLine[]>([
     countPerf: true,
   },
 ])
+
+function handleCustomerChange(code: string) {
+  const customer = customers.value.find((item) => item.code === code)
+  if (!customer) return
+  form.customerName = customer.name
+  form.contact = customer.contact || ''
+  form.mobile = customer.mobile || ''
+}
+
+onMounted(async () => {
+  customers.value = (await listCustomers()).filter((customer) => customer.status === 1)
+})
 
 function pretaxAmount(row: OutboundLine) {
   return Number((row.qty * row.stdPrice).toFixed(2))

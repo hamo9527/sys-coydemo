@@ -24,8 +24,10 @@
             </el-form-item>
           </el-col>
           <el-col :xs="24" :md="12" :lg="8">
-            <el-form-item label="供应商 ID" prop="supplierId">
-              <el-input v-model="form.supplierId" placeholder="对应 erp_partner.id" />
+            <el-form-item label="供应商" prop="supplierId">
+              <el-select v-model="form.supplierId" filterable placeholder="选择供应商档案" style="width: 100%">
+                <el-option v-for="supplier in suppliers" :key="supplier.id" :label="supplier.code + ' - ' + supplier.name" :value="String(supplier.id)" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :xs="24" :md="12" :lg="8">
@@ -83,12 +85,14 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage } from 'element-plus'
-import { createPurchase } from '@/api/erp'
+import { createPurchase, listSuppliers } from '@/api/erp'
+import type { PartnerProfileView } from '@/types/erp'
 import type { CreatePurchaseItemRequest, CreatePurchaseRequest } from '@/types/erp'
 
 const router = useRouter()
 const formRef = ref<FormInstance>()
 const saving = ref(false)
+const suppliers = ref<PartnerProfileView[]>([])
 
 const form = reactive<{
   orderNo: string
@@ -98,7 +102,7 @@ const form = reactive<{
   items: Array<{ productId: string; qty: number; price: number }>
 }>({
   orderNo: '',
-  supplierId: '1',
+  supplierId: '',
   warehouseId: '1',
   remark: '',
   items: [{ productId: '', qty: 1, price: 0 }],
@@ -106,8 +110,12 @@ const form = reactive<{
 
 const rules: FormRules = {
   orderNo: [{ required: true, message: '请输入采购单号', trigger: 'blur' }],
-  supplierId: [{ required: true, message: '请输入供应商 ID', trigger: 'blur' }],
+  supplierId: [{ required: true, message: '请选择供应商', trigger: 'blur' }],
   warehouseId: [{ required: true, message: '请输入仓库 ID', trigger: 'blur' }],
+}
+
+async function loadSuppliers() {
+  suppliers.value = (await listSuppliers()).filter((supplier) => supplier.status === 1)
 }
 
 function addItem() {
@@ -160,6 +168,7 @@ async function handleSave() {
 
 onMounted(() => {
   form.orderNo = `PO${Date.now()}`
+  void loadSuppliers()
 })
 </script>
 

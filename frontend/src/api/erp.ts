@@ -5,6 +5,8 @@ import type {
   CreateProductRequest,
   CreatePurchaseRequest,
   InboundPurchaseRequest,
+  PartnerProfileRequest,
+  PartnerProfileView,
   OutboundView,
   ProductView,
   ProductImportRow,
@@ -73,3 +75,13 @@ export function updateStockCount(id: string | number, data: { items: StockCountI
 export function confirmStockCount(id: string | number) {
   return http.post<StockCountView>(`/erp/stock-counts/${id}/confirmations`)
 }
+
+
+export function listSuppliers(keyword?: string) { return http.get<PartnerProfileView[]>('/erp/suppliers', { params: { keyword } }) }
+export function createSupplier(data: PartnerProfileRequest) { return http.post<PartnerProfileView>('/erp/suppliers', data) }
+export function updateSupplier(id: string | number, data: PartnerProfileRequest) { return http.put<PartnerProfileView>('/erp/suppliers/' + id, data) }
+export function deleteSupplier(id: string | number) { return http.delete<void>('/erp/suppliers/' + id) }
+export function listCustomers(keyword?: string) { return http.get<PartnerProfileView[]>('/erp/customers', { params: { keyword } }) }
+export function createCustomer(data: PartnerProfileRequest) { return http.post<PartnerProfileView>('/erp/customers', data) }
+export function updateCustomer(id: string | number, data: PartnerProfileRequest) { return http.put<PartnerProfileView>('/erp/customers/' + id, data) }
+export function deleteCustomer(id: string | number) { return http.delete<void>('/erp/customers/' + id) }

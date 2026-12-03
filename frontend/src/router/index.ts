@@ -46,6 +46,20 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'erp/suppliers',
+        name: 'ErpSuppliers',
+        component: () => import('@/views/erp/PartnerProfileListView.vue'),
+        props: { profileType: 'supplier' },
+        meta: { title: '供应商档案', module: 'master' },
+      },
+      {
+        path: 'erp/customers',
+        name: 'ErpCustomers',
+        component: () => import('@/views/erp/PartnerProfileListView.vue'),
+        props: { profileType: 'customer' },
+        meta: { title: '客户档案', module: 'master' },
+      },
+      {
         path: 'erp/products',
         name: 'ErpProducts',
         component: () => import('@/views/erp/ProductListView.vue'),

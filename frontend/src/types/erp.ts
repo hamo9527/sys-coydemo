@@ -1,5 +1,22 @@
 import type { Id } from '@/types/api'
 
+export type PartnerProfileView = {
+  id: Id
+  code: string
+  name: string
+  contact: string | null
+  mobile: string | null
+  status: number
+}
+
+export type PartnerProfileRequest = {
+  code: string
+  name: string
+  contact?: string
+  mobile?: string
+  status: number
+}
+
 export type ProductView = {
   id: Id
   sku: string
